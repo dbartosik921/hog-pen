@@ -133,12 +133,16 @@ a:focus-visible {
 /* ---------- Tiles over the stadium photo ---------- */
 .field {
   flex: 1;
-  background-color: #0B0A0B;
+  /* Photo fits the width (no extra zoom) and sits at the top so the stands are
+     near the header; its bottom edge fades into the grass colour, which fills
+     the rest of the section. */
+  background-color: #74AD18;
   background-image:
     linear-gradient(180deg, rgba(8,6,7,.55) 0%, rgba(8,6,7,.25) 45%, rgba(8,6,7,.45) 100%),
     url("/assets/devon-park.jpg");
-  background-size: cover;
-  background-position: center top;
+  background-size: 100% 100%, 100% auto;
+  background-position: center top, center top;
+  background-repeat: no-repeat;
 }
 
 .field .wrap { padding-top: 48px; padding-bottom: 72px; }
