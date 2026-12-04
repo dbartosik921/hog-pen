@@ -1,8 +1,36 @@
 # The Hog Pen
 
-The central landing page for the Arkansas Softball dashboards. It's a static site (HTML + CSS, no build step), deployed on Vercel at https://hog-pen.vercel.app.
+The staff home base for the Arkansas Softball dashboards, at https://hog-pen.vercel.app. Staff sign in with their own account. The page links every dashboard, and **Settings** (bottom of the left menu) holds account management.
 
-## Dashboards linked
+## How it's built
+
+- **App:** Next.js 15 (App Router, React 19, TypeScript), server actions only.
+- **Database:** Neon Postgres connected through Vercel (`DATABASE_URL`). It holds only staff accounts and sign-in sessions.
+- **Accounts:** the same design as the Recruit Database: email + password per person, scrypt hashes, server-side sessions (HttpOnly cookie; signed out after 12 hours idle or 3 days max), and a per-IP sign-in limit.
+- **Build:** `npm run build` runs `scripts/migrate.mjs` (applies new files in `db/migrations/`), then `next build`. If a migration fails, the build stops and the previous version stays live.
+- **Deploys:** every push to `main` deploys to production.
+
+## Roles
+
+| | Coach | Admin |
+|---|---|---|
+| Open The Hog Pen and every dashboard link | ✓ | ✓ |
+| Settings: change own password, see/sign out own devices | ✓ | ✓ |
+| Settings: add staff, switch coach ⇄ admin, reset passwords, turn accounts off/on, sign someone out everywhere | | ✓ |
+
+Safeguards: there's always at least one active admin, and admins can't turn off their own account.
+
+## First admin
+
+1. Set `SETUP_TOKEN` in Vercel (already done at launch).
+2. Open `https://hog-pen.vercel.app/setup?token=<SETUP_TOKEN>` and create the admin account. The page only works while there are no accounts.
+3. Remove `SETUP_TOKEN` from Vercel afterwards.
+
+Locked out? `DATABASE_URL=... node scripts/reset-password.mjs you@example.com "new-password-12+chars"`
+
+## Dashboards
+
+Edit `lib/dashboards.ts`. The tiles and the sidebar are both built from that list, in its order and groups.
 
 | Group | Tile | URL |
 |---|---|---|
@@ -17,12 +45,12 @@ The central landing page for the Arkansas Softball dashboards. It's a static sit
 | Camp | Camp Manager | https://softball-camp-manager.vercel.app |
 | Camp | Camp Metrics | https://camp-metrics-dashboard.vercel.app |
 
-## Adding a dashboard
-
-In `index.html`, add one link to the sidebar `<nav>` (under the right label) and one `<li>` tile in the matching `<section>`, using the same pattern as the existing ones. Push to `main`, and Vercel redeploys automatically.
-
 ## Files
 
-- `index.html`: the page
-- `styles.css`: all styling
-- `assets/`: Razorback logos, favicon, and the Devon Park background photo (cropped so the stands sit near the top)
+- `app/page.tsx`: the dashboard hub (sign-in required)
+- `app/login`, `app/setup`, `app/settings`: sign-in, first-admin setup, Settings
+- `app/actions/auth.ts`: every account action
+- `lib/auth.ts`, `lib/db.ts`: sessions, passwords, database
+- `components/Sidebar.tsx`: left menu (Settings pinned at the bottom)
+- `db/migrations/001_staff.sql`: `users`, `sessions`, `login_attempts`
+- `public/assets/`: Razorback logos, favicon, Devon Park photo
