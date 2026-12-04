@@ -88,6 +88,15 @@ a:focus-visible {
 
 .sidebar nav a:hover { background: var(--sidebar-hover); }
 
+.nav-label {
+  padding: 18px 12px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #A89FA1;
+}
+
 .sidebar nav a[aria-current="page"] {
   background: var(--cardinal);
   color: #FFFFFF;
@@ -129,10 +138,33 @@ a:focus-visible {
     linear-gradient(180deg, rgba(8,6,7,.55) 0%, rgba(8,6,7,.25) 45%, rgba(8,6,7,.45) 100%),
     url("/assets/devon-park.jpg");
   background-size: cover;
-  background-position: center 72%;
+  background-position: center top;
 }
 
-.field .wrap { padding-top: 56px; padding-bottom: 72px; }
+.field .wrap { padding-top: 48px; padding-bottom: 72px; }
+
+.groups { display: flex; flex-direction: column; gap: 36px; }
+
+.groups h2 {
+  margin: 0 0 14px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 26px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  text-shadow: 0 2px 10px rgba(0,0,0,.6);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.groups h2::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, var(--cardinal), rgba(157,34,53,0));
+}
 
 .tiles {
   list-style: none;
@@ -200,6 +232,8 @@ a:focus-visible {
   }
 
   .sidebar nav a { white-space: nowrap; padding: 10px 14px; }
+  .nav-label { display: none; }
+  .groups { gap: 28px; }
 
   .wrap { padding-inline: 20px; }
   .hero .wrap { padding-top: 32px; padding-bottom: 36px; }
