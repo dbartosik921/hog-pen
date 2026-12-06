@@ -1,11 +1,13 @@
 # The Hog Pen
 
+> Taking this over? Read [HANDOFF.md](HANDOFF.md) first.
+
 The staff home base for the Arkansas Softball dashboards, at https://hog-pen.vercel.app. Staff sign in with their own account. The page links every dashboard, and **Settings** (bottom of the left menu) holds account management.
 
 ## How it's built
 
 - **App:** Next.js 15 (App Router, React 19, TypeScript), server actions only.
-- **Database:** Neon Postgres connected through Vercel (`DATABASE_URL`). It holds only staff accounts and sign-in sessions.
+- **Database:** Neon Postgres connected through Vercel (`DATABASE_URL`). It holds staff accounts and sign-in sessions, the Today-strip overrides (`hub_info`) and the latest ArmCare read (`armcare_snapshot`).
 - **Accounts:** the same design as the Recruit Database: email + password per person, scrypt hashes, server-side sessions (HttpOnly cookie; signed out after 12 hours idle or 3 days max), and a per-IP sign-in limit.
 - **Build:** `npm run build` runs `scripts/migrate.mjs` (applies new files in `db/migrations/`), then `next build`. If a migration fails, the build stops and the previous version stays live.
 - **Deploys:** every push to `main` deploys to production.
@@ -36,12 +38,12 @@ Edit `lib/dashboards.ts`. The tiles and the sidebar are both built from that lis
 |---|---|---|
 | (none) | The Lab | https://lab-dashboard-theta.vercel.app |
 | (none) | Player Development | https://player-development-dashboard.vercel.app |
-| (none) | Catcher Lab | https://catcher-movement-dashboard.vercel.app |
-| (none) | Defense Lab | https://defense-lab-silk.vercel.app |
 | Recruiting | Recruit Database | https://recruit-database.vercel.app |
 | Recruiting | Recruit Meeting Dashboard | https://recruit-dashboard-delta.vercel.app |
 | Analytics | Matchup Dashboard | https://softball-matchup-tool.vercel.app |
 | Analytics | Outfield Positioning | https://of-catch-radius.vercel.app |
+| Analytics | Catcher Lab | https://catcher-movement-dashboard.vercel.app |
+| Analytics | Defense Lab | https://defense-lab-silk.vercel.app |
 | Camp | Camp Manager | https://softball-camp-manager.vercel.app |
 | Camp | Camp Metrics | https://camp-metrics-dashboard.vercel.app |
 
