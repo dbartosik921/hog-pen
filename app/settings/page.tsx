@@ -95,6 +95,41 @@ export default async function SettingsPage({ searchParams }: { searchParams: SP 
               </form>
             </div>
 
+            {/* ---------- install as an app ---------- */}
+            <section className="card stack">
+              <div className="row" style={{ gap: 14, flexWrap: 'nowrap' }}>
+                <img className="app-icon" src="/icons/icon-192.png" alt="" width={56} height={56} />
+                <div>
+                  <h2>Install The Hog Pen as an app</h2>
+                  <p className="muted" style={{ margin: 0 }}>Opens full screen from your home screen, dock or taskbar, with the cardinal Razorback icon.</p>
+                </div>
+              </div>
+              <div className="install-grid">
+                <div>
+                  <h3>iPhone or iPad (Safari)</h3>
+                  <ol className="install-steps">
+                    <li>Tap the <strong>Share</strong> button.</li>
+                    <li>Choose <strong>Add to Home Screen</strong>.</li>
+                    <li>Tap <strong>Add</strong>.</li>
+                  </ol>
+                </div>
+                <div>
+                  <h3>Android (Chrome)</h3>
+                  <ol className="install-steps">
+                    <li>Tap the <strong>⋮</strong> menu.</li>
+                    <li>Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+                  </ol>
+                </div>
+                <div>
+                  <h3>Computer (Chrome or Edge)</h3>
+                  <ol className="install-steps">
+                    <li>Click the <strong>install</strong> icon at the right end of the address bar.</li>
+                    <li>Choose <strong>Install</strong>.</li>
+                  </ol>
+                </div>
+              </div>
+            </section>
+
             {/* ---------- admin: staff accounts ---------- */}
             {isAdmin && (
               <>

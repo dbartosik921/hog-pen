@@ -4,11 +4,19 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'The Hog Pen | Arkansas Softball',
   description: 'The Hog Pen: home base for Arkansas Softball dashboards.',
+  applicationName: 'The Hog Pen',
   icons: { icon: '/assets/favicon.png', apple: '/assets/apple-touch-icon.png' },
   robots: { index: false, follow: false },
+  // iPhone/iPad: open full screen from the home screen, with the content running up under the status bar.
+  appleWebApp: { capable: true, title: 'Hog Pen', statusBarStyle: 'black-translucent' },
 };
 
-export const viewport: Viewport = { themeColor: '#9D2235' };
+export const viewport: Viewport = {
+  themeColor: '#9D2235',
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
