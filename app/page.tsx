@@ -57,7 +57,7 @@ export default async function Home() {
     ? { label: 'Next game', value: today.next_opponent, sub: [today.next_when, today.next_venue].filter(Boolean).join(' · ') } : null;
   const recordOverride: Stat | null = today.record
     ? { label: 'Record', value: today.record, sub: today.conf_record ? `SEC ${today.conf_record}` : '' } : null;
-  const stats = [nextOverride ?? autoStat('Next game'), recordOverride ?? autoStat('Record'), autoStat('Last result')]
+  const stats = [nextOverride ?? autoStat('Next game'), recordOverride ?? autoStat('Record')]
     .filter(Boolean) as Stat[];
 
   return (
@@ -78,7 +78,7 @@ export default async function Home() {
               </div>
               {auto && (
                 <p className="source-note">
-                  From <a href={auto.sourceUrl} target="_blank" rel="noopener">{auto.source}</a> · refreshes every 15 minutes
+                  From <a href={auto.sourceUrl} target="_blank" rel="noopener">{auto.source}</a> · updated daily at midnight
                 </p>
               )}
             </section>

@@ -130,7 +130,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: SP 
                 <div>
                   <h2>Today strip</h2>
                   <p className="muted" style={{ margin: 0 }}>
-                    The next game, record and last result fill in automatically from the softball schedule on arkansasrazorbacks.com.
+                    The next game and record fill in automatically from the softball schedule on arkansasrazorbacks.com, updated daily at midnight.
                     Use these fields only to override them (for example, a rainout the site hasn’t posted yet). Leave them blank to use the website.
                   </p>
                 </div>

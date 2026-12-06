@@ -1,8 +1,10 @@
 import 'server-only';
 import { parse, type HTMLElement } from 'node-html-parser';
+import { unstable_cache } from 'next/cache';
 
 // Reads the public Arkansas Softball schedule on arkansasrazorbacks.com (a WMT Digital site, server-rendered)
-// for the home page's Today strip: next game, record, and the latest result. Cached for 15 minutes.
+// for the home page's Today strip: next game and record. Read once per day: the cache is keyed by the
+// Central-time date, so the first visit after midnight fetches fresh data and everyone shares it until the next midnight.
 
 const BASE = 'https://arkansasrazorbacks.com/sport/w-softbl/schedule/';
 const SOURCE_NAME = 'arkansasrazorbacks.com';
@@ -70,7 +72,7 @@ async function loadSeason(season?: string): Promise<Season | null> {
     const res = await fetch(url, {
       headers: UA,
       signal: AbortSignal.timeout(6000),
-      next: { revalidate: 900 },
+      cache: 'no-store',
     });
     if (!res.ok) { console.warn(`[schedule] ${url} answered ${res.status}`); return null; }
     const parsed = parseSeason(await res.text());
@@ -89,7 +91,7 @@ const UA = { 'User-Agent': 'TheHogPen/1.0 (Arkansas Softball staff hub; +https:/
 async function loadRecord(seasonId: string): Promise<Record<string, string>> {
   try {
     const res = await fetch(`https://arkansasrazorbacks.com/wp-json/arkansas/v2/load_schedule_records?sport_category_id=282&season_id=${encodeURIComponent(seasonId)}`, {
-      headers: UA, signal: AbortSignal.timeout(6000), next: { revalidate: 900 },
+      headers: UA, signal: AbortSignal.timeout(6000), cache: 'no-store',
     });
     if (!res.ok) return {};
     const data = (await res.json()) as Record<string, { content?: string }>;
@@ -104,20 +106,27 @@ const dash = (s: string) => s.replace(/\s*-\s*/g, '–'); // "47 - 13" → "47�
 export type TodayStat = { label: string; value: string; sub: string };
 export type ScheduleToday = { stats: TodayStat[]; source: string; sourceUrl: string } | null;
 
-/** Next game, record and latest result for the Today strip, or null if the site can't be read. */
+/** Next game and record for the Today strip, or null if the site can't be read. Refreshed daily at midnight Central. */
 export async function scheduleToday(now = new Date()): Promise<ScheduleToday> {
-  const current = await loadSeason();
-  if (!current || current.games.length === 0) return null;
+  const todayKey = now.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }); // "2026-12-05"
+  const cached = unstable_cache(() => readToday(todayKey), ['schedule-today', todayKey], { revalidate: 86400 });
+  try {
+    return await cached();
+  } catch {
+    return null; // not cached, so the next visit tries the site again
+  }
+}
 
-  // Compare by calendar day in Central time.
-  const todayKey = now.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+async function readToday(todayKey: string): Promise<NonNullable<ScheduleToday>> {
+  const current = await loadSeason();
+  if (!current || current.games.length === 0) throw new Error('schedule unavailable');
+
   const dayKey = (d: Date) => d.toISOString().slice(0, 10);
   const next = current.games.find((g) => !g.result && dayKey(g.date) >= todayKey);
 
   const played = current.games.filter((g) => g.result);
-  // Before the season's first result, show last season's final record and result.
+  // Before the season's first result, show last season's final record.
   const recordSeason = played.length > 0 ? current : await loadSeason(previousLabel(current.label));
-  const last = recordSeason?.games.filter((g) => g.result).at(-1);
 
   const stats: TodayStat[] = [];
   if (next) {
@@ -128,11 +137,8 @@ export async function scheduleToday(now = new Date()): Promise<ScheduleToday> {
     const conf = recordSeason.record.conf ? `SEC ${dash(recordSeason.record.conf)}` : '';
     stats.push({ label: 'Record', value: dash(recordSeason.record.overall), sub: `${finalNote}${conf}`.replace(/ · $/, '') });
   }
-  if (last?.result) {
-    const streak = recordSeason?.record.streak && recordSeason.record.streak !== 'n/a' ? ` · Streak ${recordSeason.record.streak}` : '';
-    stats.push({ label: 'Last result', value: last.result.replace(/\s*\(/, ' ('), sub: `${last.opponent} · ${last.dayLabel}${streak}` });
-  }
-  return stats.length ? { stats, source: SOURCE_NAME, sourceUrl: BASE } : null;
+  if (!stats.length) throw new Error('nothing to show');
+  return { stats, source: SOURCE_NAME, sourceUrl: BASE };
 }
 
 function previousLabel(label: string): string {
@@ -142,3 +148,4 @@ function previousLabel(label: string): string {
 
 // Exported for tests.
 export const _parseSeason = parseSeason;
+export const _readToday = readToday;
