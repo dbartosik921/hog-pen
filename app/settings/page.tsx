@@ -22,7 +22,7 @@ const MESSAGES: Record<string, string> = {
   signedout: 'Signed out on every device.',
   password: 'Password changed. You’ve been signed out on your other devices.',
   others: 'Signed out on your other devices.',
-  today: 'Today strip updated.',
+  today: 'Today strip overrides saved.',
 };
 
 export default async function SettingsPage({ searchParams }: { searchParams: SP }) {
@@ -129,7 +129,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: SP 
               <form action={saveToday} id="today" className="card stack">
                 <div>
                   <h2>Today strip</h2>
-                  <p className="muted" style={{ margin: 0 }}>Shown at the top of the home page for everyone. Leave a field blank to hide it.</p>
+                  <p className="muted" style={{ margin: 0 }}>
+                    The next game, record and last result fill in automatically from the softball schedule on arkansasrazorbacks.com.
+                    Use these fields only to override them (for example, a rainout the site hasn’t posted yet). Leave them blank to use the website.
+                  </p>
                 </div>
                 <div className="form-grid">
                   <label className="form-field">Next opponent<input name="next_opponent" defaultValue={today.next_opponent ?? ''} placeholder="vs Texas" maxLength={120} /></label>
@@ -138,7 +141,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: SP 
                   <label className="form-field">Record<input name="record" defaultValue={today.record ?? ''} placeholder="12–3" maxLength={40} /></label>
                   <label className="form-field">SEC record<input name="conf_record" defaultValue={today.conf_record ?? ''} placeholder="4–2" maxLength={40} /></label>
                 </div>
-                <div><button className="primary" type="submit">Save Today strip</button></div>
+                <div><button className="primary" type="submit">Save overrides</button></div>
               </form>
             )}
 

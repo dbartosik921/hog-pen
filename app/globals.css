@@ -378,3 +378,6 @@ table.data .row.tight button { min-height: 36px; padding: 0 12px; }
   .tile, .navi, .sidebar { transition: none; }
   .tile:hover { transform: none; }
 }
+
+.source-note { margin: 0; font-size: 12px; color: var(--muted); }
+.source-note a { text-decoration: underline; text-underline-offset: 2px; }

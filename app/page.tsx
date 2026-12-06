@@ -1,6 +1,7 @@
 import { requireUser } from '@/lib/auth';
 import { GROUPS, type Dashboard } from '@/lib/dashboards';
 import { getToday, isUp } from '@/lib/hub';
+import { scheduleToday } from '@/lib/schedule';
 import { Icon } from '@/lib/icons';
 import { Shell } from '@/components/Shell';
 
@@ -45,17 +46,19 @@ function Row({ d, up }: { d: Dashboard; up: boolean }) {
 export default async function Home() {
   const me = await requireUser();
   const all = GROUPS.flatMap((g) => g.dashboards);
-  const [today, ...ups] = await Promise.all([getToday(), ...all.map((d) => isUp(d.url))]);
+  const [today, auto, ...ups] = await Promise.all([getToday(), scheduleToday(), ...all.map((d) => isUp(d.url))]);
   const upOf = new Map(all.map((d, i) => [d.url, ups[i] as boolean]));
   const [core, ...grouped] = GROUPS;
 
-  const stats = [
-    today.next_opponent && {
-      label: 'Next game', value: today.next_opponent,
-      sub: [today.next_when, today.next_venue].filter(Boolean).join(' · '),
-    },
-    today.record && { label: 'Record', value: today.record, sub: today.conf_record ? `SEC ${today.conf_record}` : '' },
-  ].filter(Boolean) as { label: string; value: string; sub: string }[];
+  // Today strip: read from arkansasrazorbacks.com; an admin override in Settings wins for that card.
+  type Stat = { label: string; value: string; sub: string };
+  const autoStat = (label: string) => auto?.stats.find((x) => x.label === label);
+  const nextOverride: Stat | null = today.next_opponent
+    ? { label: 'Next game', value: today.next_opponent, sub: [today.next_when, today.next_venue].filter(Boolean).join(' · ') } : null;
+  const recordOverride: Stat | null = today.record
+    ? { label: 'Record', value: today.record, sub: today.conf_record ? `SEC ${today.conf_record}` : '' } : null;
+  const stats = [nextOverride ?? autoStat('Next game'), recordOverride ?? autoStat('Record'), autoStat('Last result')]
+    .filter(Boolean) as Stat[];
 
   return (
     <Shell me={me} active="home" title="Home">
@@ -73,9 +76,14 @@ export default async function Home() {
                   </div>
                 ))}
               </div>
+              {auto && (
+                <p className="source-note">
+                  From <a href={auto.sourceUrl} target="_blank" rel="noopener">{auto.source}</a> · refreshes every 15 minutes
+                </p>
+              )}
             </section>
           ) : me.role === 'admin' ? (
-            <a href="/settings#today" className="today-empty">Add the next game and record in Settings to show them here.</a>
+            <a href="/settings#today" className="today-empty">The schedule on arkansasrazorbacks.com couldn’t be read right now. You can enter the next game and record in Settings.</a>
           ) : null}
 
           <section aria-label="Dashboards" className="core-grid">
