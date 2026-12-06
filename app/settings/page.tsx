@@ -1,9 +1,10 @@
 import { currentSessionId, IDLE_HOURS, MAX_HOURS, requireUser } from '@/lib/auth';
 import { q } from '@/lib/db';
 import { device, Notice, str, when, type SP } from '@/lib/ui';
-import { Sidebar } from '@/components/Sidebar';
+import { Shell } from '@/components/Shell';
+import { getToday } from '@/lib/hub';
 import {
-  addStaff, changeOwnPassword, logout, resetStaffPassword, setStaffActive, setStaffRole,
+  addStaff, changeOwnPassword, logout, resetStaffPassword, saveToday, setStaffActive, setStaffRole,
   signOutEverywhere, signOutOtherDevices, signOutStaff,
 } from '../actions/auth';
 
@@ -21,13 +22,15 @@ const MESSAGES: Record<string, string> = {
   signedout: 'Signed out on every device.',
   password: 'Password changed. You’ve been signed out on your other devices.',
   others: 'Signed out on your other devices.',
+  today: 'Today strip updated.',
 };
 
 export default async function SettingsPage({ searchParams }: { searchParams: SP }) {
   const me = await requireUser();
   const sp = await searchParams;
   const isAdmin = me.role === 'admin';
-  const [sessions, current, staff] = await Promise.all([
+  const [today, sessions, current, staff] = await Promise.all([
+    isAdmin ? getToday() : Promise.resolve({} as Awaited<ReturnType<typeof getToday>>),
     q<Sess>(`select id, created_at, last_seen_at, expires_at, user_agent from sessions
              where user_id = $1 and revoked_at is null and expires_at > now() and last_seen_at > now() - make_interval(hours => $2)
              order by last_seen_at desc`, [me.id, IDLE_HOURS]),
@@ -42,16 +45,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: SP 
   ]);
 
   return (
-    <div className="shell">
-      <Sidebar active="settings" />
-      <div className="content">
-        <header className="hero hero-small">
-          <div className="wrap">
-            <p className="eyebrow">The Hog Pen</p>
-            <h1>Settings</h1>
-          </div>
-        </header>
-
+    <Shell me={me} active="settings" title="Settings">
         <main className="page">
           <div className="wrap stack-lg">
             <Notice error={str(sp.error)} ok={MESSAGES[str(sp.ok)]} />
@@ -130,6 +124,24 @@ export default async function SettingsPage({ searchParams }: { searchParams: SP 
               </div>
             </section>
 
+            {/* ---------- admin: Today strip ---------- */}
+            {isAdmin && (
+              <form action={saveToday} id="today" className="card stack">
+                <div>
+                  <h2>Today strip</h2>
+                  <p className="muted" style={{ margin: 0 }}>Shown at the top of the home page for everyone. Leave a field blank to hide it.</p>
+                </div>
+                <div className="form-grid">
+                  <label className="form-field">Next opponent<input name="next_opponent" defaultValue={today.next_opponent ?? ''} placeholder="vs Texas" maxLength={120} /></label>
+                  <label className="form-field">Date and time<input name="next_when" defaultValue={today.next_when ?? ''} placeholder="Fri, Feb 13 · 6:00 PM" maxLength={120} /></label>
+                  <label className="form-field">Venue<input name="next_venue" defaultValue={today.next_venue ?? ''} placeholder="Bogle Park" maxLength={120} /></label>
+                  <label className="form-field">Record<input name="record" defaultValue={today.record ?? ''} placeholder="12–3" maxLength={40} /></label>
+                  <label className="form-field">SEC record<input name="conf_record" defaultValue={today.conf_record ?? ''} placeholder="4–2" maxLength={40} /></label>
+                </div>
+                <div><button className="primary" type="submit">Save Today strip</button></div>
+              </form>
+            )}
+
             {/* ---------- admin: staff accounts ---------- */}
             {isAdmin && (
               <>
@@ -205,7 +217,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: SP 
             )}
           </div>
         </main>
-      </div>
-    </div>
+    </Shell>
   );
 }

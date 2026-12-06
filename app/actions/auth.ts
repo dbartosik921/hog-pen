@@ -126,6 +126,23 @@ export async function signOutStaff(form: FormData) {
   redirect('/settings?ok=signedout');
 }
 
+// ---------- admin: Today strip on the home page ----------
+const TODAY_FIELDS = ['next_opponent', 'next_when', 'next_venue', 'record', 'conf_record'] as const;
+
+export async function saveToday(form: FormData) {
+  const me = await requireAdmin();
+  for (const key of TODAY_FIELDS) {
+    const value = String(form.get(key) || '').trim().slice(0, 120);
+    if (value) {
+      await q(`insert into hub_info (key, value, updated_by) values ($1, $2, $3)
+               on conflict (key) do update set value = excluded.value, updated_at = now(), updated_by = excluded.updated_by`, [key, value, me.id]);
+    } else {
+      await q('delete from hub_info where key = $1', [key]);
+    }
+  }
+  redirect('/settings?ok=today#today');
+}
+
 // ---------- everyone: own account ----------
 export async function changeOwnPassword(form: FormData) {
   const me = await requireUser();

@@ -1,45 +1,97 @@
 import { requireUser } from '@/lib/auth';
-import { GROUPS } from '@/lib/dashboards';
-import { Sidebar } from '@/components/Sidebar';
+import { GROUPS, type Dashboard } from '@/lib/dashboards';
+import { getToday, isUp } from '@/lib/hub';
+import { Icon } from '@/lib/icons';
+import { Shell } from '@/components/Shell';
 
 export const dynamic = 'force-dynamic';
 
-export default async function Home() {
-  await requireUser();
+function Status({ up }: { up: boolean }) {
   return (
-    <div className="shell">
-      <Sidebar active="home" />
-      <div className="content">
-        <header className="hero">
-          <div className="wrap">
-            <p className="eyebrow">The Hog Pen</p>
-            <h1>Arkansas Softball</h1>
-          </div>
-        </header>
+    <span className={`status ${up ? 'up' : 'down'}`}>
+      <span className="dot" aria-hidden="true" />{up ? 'Online' : 'Not responding'}
+    </span>
+  );
+}
 
-        <main className="field">
-          <div className="wrap groups">
-            {GROUPS.map((g) => {
-              const id = g.title ? `g-${g.title.toLowerCase().replace(/\W+/g, '-')}` : undefined;
-              return (
-                <section key={g.title ?? 'main'} aria-labelledby={id} aria-label={g.title ? undefined : 'Dashboards'}>
-                  {g.title && <h2 id={id}>{g.title}</h2>}
-                  <ul className="tiles" role="list">
-                    {g.dashboards.map((d) => (
-                      <li key={d.url}>
-                        <a className="tile" href={d.url} target="_blank" rel="noopener">
-                          <span className="mono" aria-hidden="true">{d.mono}</span>
-                          <span className="name">{d.name}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              );
-            })}
-          </div>
-        </main>
+function Tile({ d, up }: { d: Dashboard; up: boolean }) {
+  return (
+    <a className="tile" href={d.url} target="_blank" rel="noopener">
+      <div className="tile-top">
+        <span className="tile-icon"><Icon name={d.icon} /></span>
+        <Status up={up} />
       </div>
-    </div>
+      <div className="tile-body">
+        <span className="tile-name">{d.name}</span>
+        <span className="tile-purpose">{d.purpose}</span>
+      </div>
+    </a>
+  );
+}
+
+function Row({ d, up }: { d: Dashboard; up: boolean }) {
+  return (
+    <a className="tile row-tile" href={d.url} target="_blank" rel="noopener">
+      <span className="tile-icon"><Icon name={d.icon} /></span>
+      <span className="tile-body">
+        <span className="tile-name">{d.name}</span>
+        <span className="tile-purpose">{d.purpose}</span>
+      </span>
+      <Status up={up} />
+    </a>
+  );
+}
+
+export default async function Home() {
+  const me = await requireUser();
+  const all = GROUPS.flatMap((g) => g.dashboards);
+  const [today, ...ups] = await Promise.all([getToday(), ...all.map((d) => isUp(d.url))]);
+  const upOf = new Map(all.map((d, i) => [d.url, ups[i] as boolean]));
+  const [core, ...grouped] = GROUPS;
+
+  const stats = [
+    today.next_opponent && {
+      label: 'Next game', value: today.next_opponent,
+      sub: [today.next_when, today.next_venue].filter(Boolean).join(' · '),
+    },
+    today.record && { label: 'Record', value: today.record, sub: today.conf_record ? `SEC ${today.conf_record}` : '' },
+  ].filter(Boolean) as { label: string; value: string; sub: string }[];
+
+  return (
+    <Shell me={me} active="home" title="Home">
+      <main className="hub">
+        <div className="hub-inner">
+          {stats.length > 0 ? (
+            <section aria-labelledby="today-h" className="today">
+              <h2 id="today-h" className="section-label">Today</h2>
+              <div className="today-strip">
+                {stats.map((s) => (
+                  <div key={s.label} className="stat">
+                    <span className="stat-label">{s.label}</span>
+                    <span className="stat-value">{s.value}</span>
+                    {s.sub && <span className="stat-sub">{s.sub}</span>}
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : me.role === 'admin' ? (
+            <a href="/settings#today" className="today-empty">Add the next game and record in Settings to show them here.</a>
+          ) : null}
+
+          <section aria-label="Dashboards" className="core-grid">
+            {core.dashboards.map((d) => <Tile key={d.url} d={d} up={upOf.get(d.url)!} />)}
+          </section>
+
+          <div className="group-grid">
+            {grouped.map((g) => (
+              <section key={g.title} aria-labelledby={`g-${g.title}`} className="group">
+                <h2 id={`g-${g.title}`} className="section-label">{g.title}</h2>
+                {g.dashboards.map((d) => <Row key={d.url} d={d} up={upOf.get(d.url)!} />)}
+              </section>
+            ))}
+          </div>
+        </div>
+      </main>
+    </Shell>
   );
 }
