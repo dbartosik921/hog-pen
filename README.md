@@ -45,6 +45,15 @@ Edit `lib/dashboards.ts`. The tiles and the sidebar are both built from that lis
 | Camp | Camp Manager | https://softball-camp-manager.vercel.app |
 | Camp | Camp Metrics | https://camp-metrics-dashboard.vercel.app |
 
+## Scores and standings (below the tiles)
+
+- **D1 Scores** (`lib/scores.ts`, `components/ScoresBox.tsx`): today's NCAA Division I games from D1Softball's scoreboard feed
+  (`/wp-content/plugins/integritive/dynamic-scores.php?date=YYYYMMDD`), refreshed every 5 minutes. All / Top 25 / SEC filters,
+  Arkansas games first, then live, upcoming and final. Shows "No Games Today" when there are none.
+- **SEC Standings** (`lib/standings.ts`): the SEC's official stats JSON (`stats.secsports.com/json/softball/<season>/overall/standings.json`),
+  refreshed hourly; the season switches automatically when the SEC posts a new one. Arkansas is highlighted.
+- If either source changes, Vercel runtime logs show `[scores]` / `[standings]` warnings and the box says the data isn't available.
+
 ## Files
 
 - `app/page.tsx`: the dashboard hub (sign-in required)
