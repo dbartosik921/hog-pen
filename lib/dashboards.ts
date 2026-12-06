@@ -11,8 +11,6 @@ export const GROUPS: Group[] = [
     dashboards: [
       { name: 'The Lab', url: 'https://lab-dashboard-theta.vercel.app', icon: 'lab', purpose: 'Softball analytics for staff' },
       { name: 'Player Development', url: 'https://player-development-dashboard.vercel.app', icon: 'trend', purpose: 'Development plans and progress' },
-      { name: 'Catcher Lab', url: 'https://catcher-movement-dashboard.vercel.app', icon: 'catcher', purpose: 'Catcher movement and receiving' },
-      { name: 'Defense Lab', url: 'https://defense-lab-silk.vercel.app', icon: 'shield', purpose: 'Defensive metrics' },
     ],
   },
   {
@@ -27,6 +25,8 @@ export const GROUPS: Group[] = [
     dashboards: [
       { name: 'Matchup Dashboard', url: 'https://softball-matchup-tool.vercel.app', icon: 'versus', purpose: 'Pitcher–hitter matchups' },
       { name: 'Outfield Positioning', url: 'https://of-catch-radius.vercel.app', icon: 'target', purpose: 'Outfield positioning and catch radius' },
+      { name: 'Catcher Lab', url: 'https://catcher-movement-dashboard.vercel.app', icon: 'catcher', purpose: 'Catcher movement and receiving' },
+      { name: 'Defense Lab', url: 'https://defense-lab-silk.vercel.app', icon: 'shield', purpose: 'Defensive metrics' },
     ],
   },
   {
