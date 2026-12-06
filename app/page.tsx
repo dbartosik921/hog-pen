@@ -2,6 +2,7 @@ import { requireUser } from '@/lib/auth';
 import { GROUPS, type Dashboard } from '@/lib/dashboards';
 import { getToday, isUp } from '@/lib/hub';
 import { scheduleToday } from '@/lib/schedule';
+import { recruitingToday } from '@/lib/recruiting';
 import { Icon } from '@/lib/icons';
 import { Shell } from '@/components/Shell';
 
@@ -51,13 +52,13 @@ export default async function Home() {
   const [core, ...grouped] = GROUPS;
 
   // Today strip: read from arkansasrazorbacks.com; an admin override in Settings wins for that card.
-  type Stat = { label: string; value: string; sub: string };
+  type Stat = { label: string; value: string; sub: string; href?: string };
   const autoStat = (label: string) => auto?.stats.find((x) => x.label === label);
   const nextOverride: Stat | null = today.next_opponent
     ? { label: 'Next game', value: today.next_opponent, sub: [today.next_when, today.next_venue].filter(Boolean).join(' · ') } : null;
   const recordOverride: Stat | null = today.record
     ? { label: 'Record', value: today.record, sub: today.conf_record ? `SEC ${today.conf_record}` : '' } : null;
-  const stats = [nextOverride ?? autoStat('Next game'), recordOverride ?? autoStat('Record')]
+  const stats = [nextOverride ?? autoStat('Next game'), recordOverride ?? autoStat('Record'), recruitingToday()]
     .filter(Boolean) as Stat[];
 
   return (
@@ -68,7 +69,14 @@ export default async function Home() {
             <section aria-labelledby="today-h" className="today">
               <h2 id="today-h" className="section-label">Today</h2>
               <div className="today-strip">
-                {stats.map((s) => (
+                {stats.map((s) => s.href ? (
+                  <a key={s.label} className="stat stat-link" href={s.href} target="_blank" rel="noopener"
+                    aria-label={`${s.label}: ${s.value}. Open the full NCAA recruiting calendar`}>
+                    <span className="stat-label">{s.label} <Icon name="external" size={12} width={2} /></span>
+                    <span className="stat-value">{s.value}</span>
+                    {s.sub && <span className="stat-sub">{s.sub}</span>}
+                  </a>
+                ) : (
                   <div key={s.label} className="stat">
                     <span className="stat-label">{s.label}</span>
                     <span className="stat-value">{s.value}</span>
@@ -78,7 +86,7 @@ export default async function Home() {
               </div>
               {auto && (
                 <p className="source-note">
-                  From <a href={auto.sourceUrl} target="_blank" rel="noopener">{auto.source}</a> · updated daily at midnight
+                  Schedule and record from <a href={auto.sourceUrl} target="_blank" rel="noopener">{auto.source}</a>, updated daily at midnight · Recruiting periods from the NCAA Division I Softball calendar
                 </p>
               )}
             </section>

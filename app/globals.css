@@ -381,3 +381,7 @@ table.data .row.tight button { min-height: 36px; padding: 0 12px; }
 
 .source-note { margin: 0; font-size: 12px; color: var(--muted); }
 .source-note a { text-decoration: underline; text-underline-offset: 2px; }
+.stat-label { display: inline-flex; align-items: center; gap: 6px; }
+.stat-link { transition: background .12s ease; }
+.stat-link:hover { background: var(--hover); }
+.stat-link:hover .stat-value { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; text-decoration-color: var(--cardinal); }
