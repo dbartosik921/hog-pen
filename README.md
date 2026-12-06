@@ -54,6 +54,18 @@ Edit `lib/dashboards.ts`. The tiles and the sidebar are both built from that lis
   refreshed hourly; the season switches automatically when the SEC posts a new one. Arkansas is highlighted.
 - If either source changes, Vercel runtime logs show `[scores]` / `[standings]` warnings and the box says the data isn't available.
 
+## ArmCare card (Today strip)
+
+- `lib/armcare.ts`, `components/ArmcareCard.tsx`, `components/ArmcareRefresh.tsx`, `db/migrations/003_armcare.sql`.
+- Signs in to ArmCare as `ARMCARE_EMAIL` / `ARMCARE_PASSWORD` (Vercel, Production, Sensitive) via `POST https://server.armcare.com/token`,
+  then reads the team Activity table from `https://newserver.armcare.com/v1/organizations/dashboard/activity-table` (the data behind
+  lab.armcare.com's coaches dashboard).
+- Shows ArmCare's own Fresh-exam alert levels (Strength and Recovery): Medical and Warning players by name (Medical first), Watch as a
+  count, and how many players have no Fresh exam in 7+ days. Only those rows and counts are stored (`armcare_snapshot`, one row).
+- Read once each morning (first visit after 7:30 AM Central) and on the card's refresh button, at most once every 5 minutes for
+  everyone. A failed read keeps the last good data. A rejected sign-in stops automatic reads until the next morning.
+- To switch accounts, replace the two Vercel values; the next read uses them.
+
 ## Files
 
 - `app/page.tsx`: the dashboard hub (sign-in required)

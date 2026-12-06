@@ -5,6 +5,8 @@ import { scheduleToday } from '@/lib/schedule';
 import { recruitingToday } from '@/lib/recruiting';
 import { scoresToday } from '@/lib/scores';
 import { secStandings } from '@/lib/standings';
+import { armcareToday } from '@/lib/armcare';
+import { ArmcareCard } from '@/components/ArmcareCard';
 import { ScoresBox } from '@/components/ScoresBox';
 import { Icon } from '@/lib/icons';
 import { Shell } from '@/components/Shell';
@@ -50,8 +52,8 @@ function Row({ d, up }: { d: Dashboard; up: boolean }) {
 export default async function Home() {
   const me = await requireUser();
   const all = GROUPS.flatMap((g) => g.dashboards);
-  const [today, auto, scores, standings, ...ups] = await Promise.all([
-    getToday(), scheduleToday(), scoresToday(), secStandings(), ...all.map((d) => isUp(d.url)),
+  const [today, auto, scores, standings, armcare, ...ups] = await Promise.all([
+    getToday(), scheduleToday(), scoresToday(), secStandings(), armcareToday(), ...all.map((d) => isUp(d.url)),
   ]);
   const upOf = new Map(all.map((d, i) => [d.url, ups[i] as boolean]));
   const [core, ...grouped] = GROUPS;
@@ -88,10 +90,11 @@ export default async function Home() {
                     {s.sub && <span className="stat-sub">{s.sub}</span>}
                   </div>
                 ))}
+                {armcare && <ArmcareCard card={armcare} />}
               </div>
               {auto && (
                 <p className="source-note">
-                  Schedule and record from <a href={auto.sourceUrl} target="_blank" rel="noopener">{auto.source}</a>, updated daily at midnight · Recruiting periods from the NCAA Division I Softball calendar
+                  Schedule and record from <a href={auto.sourceUrl} target="_blank" rel="noopener">{auto.source}</a>, updated daily at midnight · Recruiting periods from the NCAA Division I Softball calendar{armcare && armcare.state !== 'off' ? ' · ArmCare Fresh-exam alerts, read at 7:30 AM and on refresh' : ''}
                 </p>
               )}
             </section>

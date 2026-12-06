@@ -168,3 +168,12 @@ export async function signOutEverywhere() {
   await endSession();
   redirect('/login?everywhere=1');
 }
+
+// ---------- ArmCare card ----------
+export async function refreshArmcare() {
+  await requireUser();
+  const { refreshArmcareNow } = await import('@/lib/armcare');
+  const { revalidatePath } = await import('next/cache');
+  await refreshArmcareNow();
+  revalidatePath('/');
+}
