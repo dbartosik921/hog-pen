@@ -3,6 +3,9 @@ import { GROUPS, type Dashboard } from '@/lib/dashboards';
 import { getToday, isUp } from '@/lib/hub';
 import { scheduleToday } from '@/lib/schedule';
 import { recruitingToday } from '@/lib/recruiting';
+import { scoresToday } from '@/lib/scores';
+import { secStandings } from '@/lib/standings';
+import { ScoresBox } from '@/components/ScoresBox';
 import { Icon } from '@/lib/icons';
 import { Shell } from '@/components/Shell';
 
@@ -47,7 +50,9 @@ function Row({ d, up }: { d: Dashboard; up: boolean }) {
 export default async function Home() {
   const me = await requireUser();
   const all = GROUPS.flatMap((g) => g.dashboards);
-  const [today, auto, ...ups] = await Promise.all([getToday(), scheduleToday(), ...all.map((d) => isUp(d.url))]);
+  const [today, auto, scores, standings, ...ups] = await Promise.all([
+    getToday(), scheduleToday(), scoresToday(), secStandings(), ...all.map((d) => isUp(d.url)),
+  ]);
   const upOf = new Map(all.map((d, i) => [d.url, ups[i] as boolean]));
   const [core, ...grouped] = GROUPS;
 
@@ -105,6 +110,48 @@ export default async function Home() {
                 {g.dashboards.map((d) => <Row key={d.url} d={d} up={upOf.get(d.url)!} />)}
               </section>
             ))}
+          </div>
+
+          <div className="info-grid">
+            {scores ? (
+              <ScoresBox games={scores.games} dateLabel={scores.dateLabel} link={scores.link} />
+            ) : (
+              <section className="panel" aria-labelledby="scores-h">
+                <div className="panel-head"><h2 id="scores-h" className="section-label">D1 Scores</h2></div>
+                <p className="panel-empty">Scores aren’t available right now.</p>
+                <a className="panel-foot" href="https://d1softball.com/scores/" target="_blank" rel="noopener">Open D1Softball scores ↗</a>
+              </section>
+            )}
+
+            <section className="panel" aria-labelledby="standings-h">
+              <div className="panel-head">
+                <h2 id="standings-h" className="section-label">SEC Standings{standings ? ` · ${standings.season}` : ''}</h2>
+              </div>
+              {standings ? (
+                <div className="panel-scroll" tabIndex={0} aria-label="SEC standings">
+                  <table className="standings">
+                    <thead>
+                      <tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">SEC</th><th scope="col">GB</th><th scope="col">Overall</th><th scope="col">Strk</th></tr>
+                    </thead>
+                    <tbody>
+                      {standings.rows.map((r) => (
+                        <tr key={r.team} className={r.team === 'Arkansas' ? 'ark' : undefined}>
+                          <td>{r.tied ? `T${r.rank}` : r.rank}</td>
+                          <th scope="row">{r.team}</th>
+                          <td>{r.conf}</td>
+                          <td>{r.gb}</td>
+                          <td>{r.overall}</td>
+                          <td className={r.streak.startsWith('W') ? 'strk-w' : r.streak.startsWith('L') ? 'strk-l' : undefined}>{r.streak}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="panel-empty">Standings aren’t available right now.</p>
+              )}
+              <a className="panel-foot" href={standings?.link ?? 'https://stats.secsports.com/?sport=softball#standings'} target="_blank" rel="noopener">Full standings on SECsports ↗</a>
+            </section>
           </div>
         </div>
       </main>

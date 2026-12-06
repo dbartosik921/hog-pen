@@ -385,3 +385,60 @@ table.data .row.tight button { min-height: 36px; padding: 0 12px; }
 .stat-link { transition: background .12s ease; }
 .stat-link:hover { background: var(--hover); }
 .stat-link:hover .stat-value { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; text-decoration-color: var(--cardinal); }
+
+/* ---------- Scores and standings (below the tiles) ---------- */
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 20px; align-items: start; }
+.panel {
+  display: flex; flex-direction: column; gap: 10px; padding: 14px;
+  border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.panel-scroll { max-height: 300px; overflow-y: auto; margin: 0 -6px; padding: 0 6px; scrollbar-width: thin; }
+.panel-scroll:focus-visible { outline-offset: 0; }
+.panel-empty { margin: 0; padding: 28px 0; text-align: center; color: var(--muted); font-weight: 600; }
+.panel-foot { font-size: 12px; color: var(--muted); align-self: flex-start; }
+.panel-foot:hover { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+
+.chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.chip {
+  min-height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--line); background: transparent; color: var(--muted);
+}
+.chip:hover { color: var(--text); }
+.chip.on { background: var(--cardinal); border-color: var(--cardinal); color: #FFFFFF; }
+.chip-count { margin-left: auto; font-size: 12px; color: var(--muted); }
+
+.live-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text); }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #E5484D; animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+
+.sc-game { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.sc-game:last-child { border-bottom: 0; }
+.sc-game.ark { background: var(--icon-bg); border-radius: 8px; border-bottom-color: transparent; }
+.sc-status { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sc-status.live { color: #E5484D; }
+.sc-status.other { font-weight: 600; text-transform: none; }
+.sc-teams { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sc-team { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); }
+.sc-team.won { color: var(--text); font-weight: 600; }
+.sc-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-rank { font-size: 11px; color: var(--muted); margin-right: 5px; font-weight: 600; }
+.sc-rec { font-size: 11px; color: var(--muted); margin-left: 6px; font-weight: 400; }
+.sc-runs { font-weight: 700; font-variant-numeric: tabular-nums; color: inherit; }
+
+table.standings { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+table.standings thead th {
+  position: sticky; top: 0; z-index: 1; background: var(--solid);
+  text-align: right; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line);
+}
+table.standings thead th:nth-child(-n+2) { text-align: left; }
+table.standings td, table.standings tbody th { white-space: nowrap; padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+table.standings tbody th { text-align: left; font-weight: 600; }
+table.standings td:first-child { text-align: left; color: var(--muted); width: 32px; }
+table.standings tr.ark td, table.standings tr.ark th { background: var(--icon-bg); }
+.strk-w { color: #2FA35A; font-weight: 600; }
+.strk-l { color: var(--muted); }
+html[data-theme="light"] .strk-w { color: #1F7A41; }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
