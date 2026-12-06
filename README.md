@@ -60,7 +60,8 @@ Edit `lib/dashboards.ts`. The tiles and the sidebar are both built from that lis
 - Signs in to ArmCare as `ARMCARE_EMAIL` / `ARMCARE_PASSWORD` (Vercel, Production, Sensitive) via `POST https://server.armcare.com/token`,
   then reads the team Activity table from `https://newserver.armcare.com/v1/organizations/dashboard/activity-table` (the data behind
   lab.armcare.com's coaches dashboard).
-- Shows ArmCare's own Fresh-exam alert levels (Strength and Recovery): Medical and Warning players by name (Medical first), Watch as a
+- Its own full-width row under the Today strip. A table of Medical and Warning players (Medical first) with Strength, Recovery,
+  Fresh-exam date and latest daily check-in (arm feels, body, sleep, date), from ArmCare's own alert levels; Watch as a
   count, and how many players have no Fresh exam in 7+ days. Only those rows and counts are stored (`armcare_snapshot`, one row).
 - Read once each morning (first visit after 7:30 AM Central) and on the card's refresh button, at most once every 5 minutes for
   everyone. A failed read keeps the last good data. A rejected sign-in stops automatic reads until the next morning.

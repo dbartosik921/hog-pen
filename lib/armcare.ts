@@ -16,7 +16,8 @@ const GUARD_MIN = 5;
 const STALE_DAYS = 7;
 
 export type Level = 'medical' | 'warning' | 'watch' | 'normal';
-export type Flag = { id: string; name: string; level: 'medical' | 'warning'; strength: Level | null; recovery: Level | null; date: string | null };
+export type CheckIn = { date: string | null; arm: number | null; body: number | null; sleep: number | null };
+export type Flag = { id: string; name: string; level: 'medical' | 'warning'; strength: Level | null; recovery: Level | null; date: string | null; checkIn?: CheckIn | null };
 export type Snapshot = { flags: Flag[]; medical: number; warning: number; watch: number; overdue: number; players: number };
 export type ArmcareCard =
   | { state: 'off' }                                   // not set up
@@ -62,7 +63,12 @@ async function signIn(): Promise<string> {
   return body.access_token;
 }
 
-type ApiRow = { playerId?: unknown; playerName?: unknown; freshAlerts?: { date?: unknown; strengthAlert?: unknown; recoveryAlert?: unknown } | null };
+type ApiRow = {
+  playerId?: unknown; playerName?: unknown;
+  freshAlerts?: { date?: unknown; strengthAlert?: unknown; recoveryAlert?: unknown } | null;
+  dailyCheckIn?: { date?: unknown; armFeels?: unknown; bodyFeels?: unknown; sleepQuality?: unknown } | null;
+};
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 export function summarize(rows: ApiRow[], now = new Date()): Snapshot {
   const flags: Flag[] = [];
@@ -75,7 +81,9 @@ export function summarize(rows: ApiRow[], now = new Date()): Snapshot {
     const t = date ? Date.parse(date) : NaN;
     if (Number.isNaN(t) || now.getTime() - t > STALE_DAYS * 864e5) overdue++;
     if (top >= RANK.warning) {
-      flags.push({ id: String(r.playerId ?? ''), name: String(r.playerName ?? 'Unknown player'), level: top === RANK.medical ? 'medical' : 'warning', strength, recovery, date });
+      const c = r.dailyCheckIn && typeof r.dailyCheckIn === 'object' ? r.dailyCheckIn : null;
+      const checkIn = c ? { date: typeof c.date === 'string' ? c.date : null, arm: num(c.armFeels), body: num(c.bodyFeels), sleep: num(c.sleepQuality) } : null;
+      flags.push({ id: String(r.playerId ?? ''), name: String(r.playerName ?? 'Unknown player'), level: top === RANK.medical ? 'medical' : 'warning', strength, recovery, date, checkIn });
     } else if (top === RANK.watch) watch++;
   }
   flags.sort((a, b) => RANK[b.level] - RANK[a.level] || (Date.parse(b.date ?? '') || 0) - (Date.parse(a.date ?? '') || 0) || a.name.localeCompare(b.name));

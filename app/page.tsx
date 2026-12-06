@@ -90,8 +90,8 @@ export default async function Home() {
                     {s.sub && <span className="stat-sub">{s.sub}</span>}
                   </div>
                 ))}
-                {armcare && <ArmcareCard card={armcare} />}
               </div>
+              {armcare && <ArmcareCard card={armcare} />}
               {auto && (
                 <p className="source-note">
                   Schedule and record from <a href={auto.sourceUrl} target="_blank" rel="noopener">{auto.source}</a>, updated daily at midnight · Recruiting periods from the NCAA Division I Softball calendar{armcare && armcare.state !== 'off' ? ' · ArmCare Fresh-exam alerts, read at 7:30 AM and on refresh' : ''}
@@ -102,8 +102,11 @@ export default async function Home() {
             <a href="/settings#today" className="today-empty">The schedule on arkansasrazorbacks.com couldn’t be read right now. You can enter the next game and record in Settings.</a>
           ) : null}
 
-          <section aria-label="Dashboards" className="core-grid">
-            {core.dashboards.map((d) => <Tile key={d.url} d={d} up={upOf.get(d.url)!} />)}
+          <section aria-labelledby="dash-h" className="dash">
+            <h2 id="dash-h" className="section-label">Dashboards</h2>
+            <div className="core-grid">
+              {core.dashboards.map((d) => <Tile key={d.url} d={d} up={upOf.get(d.url)!} />)}
+            </div>
           </section>
 
           <div className="group-grid">
