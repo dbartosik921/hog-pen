@@ -185,12 +185,14 @@ kbd { font-family: var(--body); font-size: 11px; padding: 2px 6px; border-radius
 .search-empty { padding: 10px; color: var(--muted); font-size: 13px; }
 
 /* ---------- Home: content over the stadium photo ---------- */
-/* Stadium photo pinned to the top of the page at its full width (3:2), fading into solid black (dark) or white (light) below. */
-.hub { flex: 1; position: relative; background: var(--under); }
+/* Stadium photo at the top of the page. The photo's empty night sky is cropped off (bottom-anchored, 12:5 box) so the lights and
+   stands start right under the top bar, fading into solid black (dark) or white (light) below. The height comes from the page's
+   width (cqw), not aspect-ratio + min-height, which made the box wider than a phone screen. */
+.hub { flex: 1; position: relative; background: var(--under); container-type: inline-size; }
 .hub::before {
-  content: ""; position: absolute; top: 0; left: 0; right: 0; aspect-ratio: 3 / 2; min-height: 640px; pointer-events: none;
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: max(520px, 41.667cqw); pointer-events: none;
   background-image: linear-gradient(180deg, transparent 55%, var(--under) 100%), var(--wash), url("/assets/devon-park.jpg");
-  background-size: cover; background-position: center top; background-repeat: no-repeat;
+  background-size: cover; background-position: center bottom; background-repeat: no-repeat;
 }
 .hub-inner { position: relative; z-index: 1;
   max-width: 1160px; margin: 0 auto;
