@@ -88,7 +88,7 @@ Set `SETUP_TOKEN` in Vercel, open `https://hog-pen.vercel.app/setup?token=<SETUP
 
 | Feature | Source | Refresh | Code |
 |---|---|---|---|
-| Next game, Record | arkansasrazorbacks.com schedule page + its records feed (`/wp-json/arkansas/v2/load_schedule_records?sport_category_id=282&season_id=<id>`; 2026-27 = 677) | Daily, midnight Central | `lib/schedule.ts` |
+| Next game, Record | arkansasrazorbacks.com JSON API (since the site's Dec 2026 redesign): `/website-api/schedules` (softball = `sport_id` 37, newest `season_id` = current; 2026-27 = schedule 1, 2025-26 = 21), `/website-api/schedule-events?filter[schedule_id]=<id>&include=scheduleEventResult`, `/website-api/schedules/<id>/statistics` | Daily, midnight Central | `lib/schedule.ts` |
 | Recruiting period | Hand-entered NCAA D1 Softball calendar | Code change each August | `lib/recruiting.ts` |
 | ArmCare | ArmCare's coach dashboard data (`server.armcare.com/token`, then `newserver.armcare.com/v1/organizations/dashboard/activity-table`) | First visit after 7:30 AM Central, plus the refresh button (at most once per 5 min, shared) | `lib/armcare.ts`, `components/ArmcareCard.tsx`, `components/ArmcareRefresh.tsx` |
 | D1 Scores | D1Softball scoreboard feed (`/wp-content/plugins/integritive/dynamic-scores.php?date=YYYYMMDD`) | Every 5 min | `lib/scores.ts`, `components/ScoresBox.tsx` |
