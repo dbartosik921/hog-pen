@@ -1,7 +1,7 @@
 import 'server-only';
 import { q } from './db';
 
-// Today strip facts, edited by admins in Settings. Empty fields are simply not shown.
+// The Rundown overrides, edited by admins in Settings. Empty fields are simply not shown.
 export const TODAY_KEYS = ['next_opponent', 'next_when', 'next_venue', 'record', 'conf_record'] as const;
 export type TodayKey = (typeof TODAY_KEYS)[number];
 export type TodayInfo = Partial<Record<TodayKey, string>>;

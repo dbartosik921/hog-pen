@@ -37,6 +37,7 @@ Edit `lib/dashboards.ts`. The tiles and the sidebar are both built from that lis
 | Group | Tile | URL |
 |---|---|---|
 | (none) | The Lab | https://lab-dashboard-theta.vercel.app |
+| (none) | Team Planner | https://team-planner-dashboard.vercel.app |
 | (none) | Player Development | https://player-development-dashboard.vercel.app |
 | Recruiting | Recruit Database | https://recruit-database.vercel.app |
 | Recruiting | Recruit Meeting Dashboard | https://recruit-dashboard-delta.vercel.app |
@@ -56,7 +57,7 @@ Edit `lib/dashboards.ts`. The tiles and the sidebar are both built from that lis
   refreshed hourly; the season switches automatically when the SEC posts a new one. Arkansas is highlighted.
 - If either source changes, Vercel runtime logs show `[scores]` / `[standings]` warnings and the box says the data isn't available.
 
-## ArmCare card (Today strip)
+## ArmCare card (The Rundown)
 
 - `lib/armcare.ts`, `components/ArmcareCard.tsx`, `components/ArmcareRefresh.tsx`, `db/migrations/003_armcare.sql`.
 - Signs in to ArmCare as `ARMCARE_EMAIL` / `ARMCARE_PASSWORD` (Vercel, Production, Sensitive) via `POST https://server.armcare.com/token`,
@@ -68,6 +69,14 @@ Edit `lib/dashboards.ts`. The tiles and the sidebar are both built from that lis
 - Read once each morning (first visit after 7:30 AM Central) and on the card's refresh button, at most once every 5 minutes for
   everyone. A failed read keeps the last good data. A rejected sign-in stops automatic reads until the next morning.
 - To switch accounts, replace the two Vercel values; the next read uses them.
+
+## Next 10 Days card (top of the home page)
+- `lib/planner.ts`, `components/PlannerCard.tsx`, `components/PlannerRefresh.tsx`.
+- Reads `https://team-planner-dashboard.vercel.app/api/hub?from=<today, Central>` with `Authorization: Bearer PLANNER_HUB_TOKEN`.
+  That endpoint (in the Team-Planner-Dashboard repo, `api/hub.js`) returns the same list as the Team Planner Dashboard's
+  "Next 10 days": calendar codes (with the planner's colors), events/holidays/45-day window, and saved practice plans per day.
+- Cached 5 minutes; the refresh button clears the cache. If the planner can't be reached the card says so; runtime logs show `[planner] …`.
+- Hidden if `PLANNER_HUB_TOKEN` isn't set.
 
 ## Files
 

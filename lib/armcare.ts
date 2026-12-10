@@ -2,7 +2,7 @@ import 'server-only';
 import { q, one } from '@/lib/db';
 
 // Reads the ArmCare team Activity table (the same data the coaches' dashboard at lab.armcare.com shows)
-// for the Today strip's ArmCare card. Signs in as ARMCARE_EMAIL / ARMCARE_PASSWORD (set in Vercel).
+// for The Rundown's ArmCare card. Signs in as ARMCARE_EMAIL / ARMCARE_PASSWORD (set in Vercel).
 // - Read once each morning: the first visit after 7:30 AM Central reads fresh data.
 // - The card's refresh button reads again on demand, at most once every 5 minutes for everyone.
 // - A failed read keeps the last good data. A rejected sign-in stops automatic reads until the next morning,

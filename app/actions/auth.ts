@@ -126,7 +126,7 @@ export async function signOutStaff(form: FormData) {
   redirect('/settings?ok=signedout');
 }
 
-// ---------- admin: Today strip on the home page ----------
+// ---------- admin: The Rundown overrides on the home page ----------
 const TODAY_FIELDS = ['next_opponent', 'next_when', 'next_venue', 'record', 'conf_record'] as const;
 
 export async function saveToday(form: FormData) {
@@ -170,6 +170,14 @@ export async function signOutEverywhere() {
 }
 
 // ---------- ArmCare card ----------
+export async function refreshPlanner() {
+  await requireUser();
+  const { PLANNER_TAG } = await import('@/lib/planner');
+  const { revalidatePath, revalidateTag } = await import('next/cache');
+  revalidateTag(PLANNER_TAG);
+  revalidatePath('/');
+}
+
 export async function refreshArmcare() {
   await requireUser();
   const { refreshArmcareNow } = await import('@/lib/armcare');

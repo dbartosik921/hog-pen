@@ -1,7 +1,7 @@
 import 'server-only';
 import { unstable_cache } from 'next/cache';
 
-// Reads the public Arkansas Softball schedule on arkansasrazorbacks.com for the home page's Today strip: next game
+// Reads the public Arkansas Softball schedule on arkansasrazorbacks.com for the home page's Rundown: next game
 // and record. Since the site's December 2026 redesign (WMT Digital, Nuxt) the page is built from a JSON API under
 // /website-api/, which is what this reads:
 //   /website-api/schedules                          every sport's season schedules (softball = sport_id 37)
@@ -126,7 +126,7 @@ const wl = (w: WinLoss) => `${w.wins}–${w.loses}${w.ties ? `–${w.ties}` : ''
 export type TodayStat = { label: string; value: string; sub: string };
 export type ScheduleToday = { stats: TodayStat[]; source: string; sourceUrl: string } | null;
 
-/** Next game and record for the Today strip, or null if the site can't be read. Refreshed daily at midnight Central. */
+/** Next game and record for The Rundown, or null if the site can't be read. Refreshed daily at midnight Central. */
 export async function scheduleToday(now = new Date()): Promise<ScheduleToday> {
   const todayKey = centralDayKey(now); // "2026-12-05"
   const cached = unstable_cache(() => readToday(todayKey), ['schedule-today-v2', todayKey], { revalidate: 86400 });

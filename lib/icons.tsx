@@ -10,6 +10,7 @@ const PATHS = {
   users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7M18 14a6 6 0 0 1 4 6v1',
   versus: 'M4 7h13l-3-3M20 17H7l3 3',
   calendar: 'M4 5h16v16H4zM4 9h16M8 3v4M16 3v4',
+  clipboard: 'M9 3h6v4H9zM9 5H5v16h14V5h-4M8 12h8M8 16h5',
   bars: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   settings: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M16 4v4M10 10v4M18 16v4',
   signout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',

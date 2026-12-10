@@ -220,9 +220,9 @@ kbd { font-family: var(--body); font-size: 11px; padding: 2px 6px; border-radius
 }
 .today-empty:hover { color: var(--text); border-color: var(--cardinal); }
 
-/* The two main dashboards share the row half-and-half; they stack on phones. */
-.core-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 560px) { .core-grid { grid-template-columns: 1fr; } }
+/* The main dashboards share the row in equal columns; they stack on phones. */
+.core-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .core-grid { grid-template-columns: 1fr; } }
 .group-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
 .group { display: flex; flex-direction: column; gap: 10px; }
 
@@ -450,7 +450,7 @@ table.standings tr.ark td, table.standings tr.ark th { background: var(--icon-bg
 html[data-theme="light"] .strk-w { color: #1F7A41; }
 @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
 
-/* ArmCare card: its own row under the Today strip, full width, scrolls inside */
+/* ArmCare card: its own row under The Rundown, full width, scrolls inside */
 .dash { display: flex; flex-direction: column; gap: 10px; }
 .ac-card {
   display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; min-width: 0;
@@ -502,3 +502,25 @@ html[data-theme="light"] .ac-lvl.warning { color: #8A5A00; }
 
 /* Panel titles inside the scores and standings boxes keep the smaller size */
 .panel-head .section-label { font-size: 13px; }
+
+/* Next 10 Days (from the Team Planner): above The Rundown, one column per day, scrolls sideways on small screens */
+.p10 { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.p10-grid {
+  list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(112px, 1fr));
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow-x: auto;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.p10-day { display: flex; flex-direction: column; gap: 6px; padding: 12px 12px 14px; border-left: 1px solid var(--line); min-width: 0; }
+.p10-day:first-child { border-left: 0; }
+.p10-day.today { box-shadow: inset 0 3px 0 var(--cardinal); }
+.p10-day.quiet .p10-items { opacity: .6; }
+.p10-date { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.p10-date b { color: var(--text); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 11px; }
+.p10-day.today .p10-date b { color: var(--icon); }
+.p10-items { display: flex; flex-wrap: wrap; gap: 4px; }
+.p10-chip { font-size: 11px; font-weight: 600; line-height: 1.2; padding: 3px 6px; border-radius: 4px; }
+.p10-none { font-size: 12px; color: var(--muted); }
+.p10-event { font-size: 12px; line-height: 1.3; color: var(--text); }
+.p10-plan { font-size: 12px; line-height: 1.3; color: var(--icon); text-decoration: none; }
+.p10-plan::before { content: "▸ "; }
+.p10-plan:hover { text-decoration: underline; }

@@ -22,7 +22,7 @@ const MESSAGES: Record<string, string> = {
   signedout: 'Signed out on every device.',
   password: 'Password changed. You’ve been signed out on your other devices.',
   others: 'Signed out on your other devices.',
-  today: 'Today strip overrides saved.',
+  today: 'Rundown overrides saved.',
 };
 
 export default async function SettingsPage({ searchParams }: { searchParams: SP }) {
@@ -124,11 +124,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: SP 
               </div>
             </section>
 
-            {/* ---------- admin: Today strip ---------- */}
+            {/* ---------- admin: The Rundown overrides ---------- */}
             {isAdmin && (
               <form action={saveToday} id="today" className="card stack">
                 <div>
-                  <h2>Today strip</h2>
+                  <h2>The Rundown</h2>
                   <p className="muted" style={{ margin: 0 }}>
                     The next game and record fill in automatically from the softball schedule on arkansasrazorbacks.com, updated daily at midnight.
                     Use these fields only to override them (for example, a rainout the site hasn’t posted yet). Leave them blank to use the website.

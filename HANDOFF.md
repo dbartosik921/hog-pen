@@ -2,7 +2,7 @@
 
 _Last updated: December 6, 2026_
 
-The Hog Pen is the Arkansas Softball staff's home page. It links every staff dashboard and shows a Today strip (next game, record, recruiting period, ArmCare alerts), today's D1 scores and the SEC standings. Every staff member signs in with their own account.
+The Hog Pen is the Arkansas Softball staff's home page. It links every staff dashboard and shows a Next 10 Days card from the Team Planner, The Rundown (next game, record, recruiting period, ArmCare alerts), today's D1 scores and the SEC standings. Every staff member signs in with their own account.
 
 - **Live site:** https://hog-pen.vercel.app (installable as an app)
 - **Code:** https://github.com/dbartosik921/hog-pen, branch `main`
@@ -20,12 +20,13 @@ Everything below is built, deployed and working.
 |---|---|
 | Staff accounts, sign-in, Settings, admin tools | Done |
 | Dashboard tiles, sidebar, search (⌘K / Ctrl+K), Online / Not responding checks | Done |
-| Today strip: Next game and Record (from arkansasrazorbacks.com), Recruiting period (NCAA calendar) | Done |
+| Next 10 Days card (from the Team Planner, refresh button) | Done |
+| The Rundown (formerly the Today strip): Next game and Record (from arkansasrazorbacks.com), Recruiting period (NCAA calendar) | Done |
 | ArmCare card (Medical / Warning players, Watch count, overdue exams, refresh button) | Done, **but it uses a stopgap login** (see Open items) |
 | D1 Scores box and SEC Standings box | Done |
 | Light / dark mode per person, Devon Park background | Done |
 
-**Latest change (Dec 6):** Catcher Lab and Defense Lab moved under **Analytics**. The Lab and Player Development are now the only two tiles in the main Dashboards row, and each takes half the row (they stack on phones).
+**Latest change (Dec 9):** Added the **Next 10 Days** card at the top of the home page (read from the Team Planner), renamed the Today strip to **The Rundown**, and added a **Team Planner** tile between The Lab and Player Development. The main Dashboards row now has three equal tiles (they stack on phones).
 
 ---
 
@@ -54,6 +55,7 @@ Edit **`lib/dashboards.ts`**. The tiles, the sidebar menu and search are all bui
 | Group | Tile | URL |
 |---|---|---|
 | (main row) | The Lab | https://lab-dashboard-theta.vercel.app |
+| (main row) | Team Planner | https://team-planner-dashboard.vercel.app |
 | (main row) | Player Development | https://player-development-dashboard.vercel.app |
 | Recruiting | Recruit Database | https://recruit-database.vercel.app |
 | Recruiting | Recruit Meeting Dashboard | https://recruit-dashboard-delta.vercel.app |
@@ -71,7 +73,7 @@ Open **Settings** from your name at the bottom of the left menu.
 - The app always keeps at least one active admin, and admins can't turn off their own account.
 
 ### Fix a wrong Next game or Record
-Admins: **Settings → Today strip**. A filled-in field overrides what's read from arkansasrazorbacks.com (useful for a rainout that isn't posted yet). Clear the field to go back to the automatic value.
+Admins: **Settings → The Rundown**. A filled-in field overrides what's read from arkansasrazorbacks.com (useful for a rainout that isn't posted yet). Clear the field to go back to the automatic value.
 
 ### Locked out of every admin account
 From a computer with the repo:
@@ -116,7 +118,7 @@ Ruled out: ESPN's softball scoreboard API (no events) and ESPN's SEC standings p
 | Table | Purpose | Migration |
 |---|---|---|
 | `users`, `sessions`, `login_attempts` | Staff accounts and sign-ins | `001_staff.sql` |
-| `hub_info` | Admin overrides for the Today strip | `002_hub_info.sql` |
+| `hub_info` | Admin overrides for the Rundown | `002_hub_info.sql` |
 | `armcare_snapshot` | The latest ArmCare read (one row) | `003_armcare.sql` |
 
 To change the schema, add a new numbered file (e.g. `004_...sql`). Never edit a migration that has already run.
@@ -126,12 +128,13 @@ To change the schema, add a new numbered file (e.g. `004_...sql`). Never edit a 
 |---|---|
 | `DATABASE_URL` | Neon connection string (added by the Neon integration; `POSTGRES_URL` also works) |
 | `ARMCARE_EMAIL`, `ARMCARE_PASSWORD` | ArmCare login for the card (Production, Sensitive) |
+| `PLANNER_HUB_TOKEN` | Shared token for the Next 10 Days card. Must equal `HUB_TOKEN` in the team-planner-dashboard project (Production, Sensitive). To change it, set the same new value in both projects and redeploy both. |
 | `SETUP_TOKEN` | One-time first-admin token. Remove after use. |
 
 ### Key files
 | Path | What's there |
 |---|---|
-| `app/page.tsx` | The home page: Today strip, tiles, scores, standings |
+| `app/page.tsx` | The home page: Rundown, tiles, scores, standings |
 | `app/login`, `app/setup`, `app/settings` | Sign-in, first-admin setup, Settings |
 | `app/actions/auth.ts` | Every server action (accounts, Today-strip overrides, ArmCare refresh) |
 | `app/globals.css` | All styling (`.core-grid` is the main Dashboards row) |

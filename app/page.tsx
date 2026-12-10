@@ -7,6 +7,8 @@ import { scoresToday } from '@/lib/scores';
 import { secStandings } from '@/lib/standings';
 import { armcareToday } from '@/lib/armcare';
 import { ArmcareCard } from '@/components/ArmcareCard';
+import { plannerNext10 } from '@/lib/planner';
+import { PlannerCard } from '@/components/PlannerCard';
 import { ScoresBox } from '@/components/ScoresBox';
 import { Icon } from '@/lib/icons';
 import { Shell } from '@/components/Shell';
@@ -52,13 +54,13 @@ function Row({ d, up }: { d: Dashboard; up: boolean }) {
 export default async function Home() {
   const me = await requireUser();
   const all = GROUPS.flatMap((g) => g.dashboards);
-  const [today, auto, scores, standings, armcare, ...ups] = await Promise.all([
-    getToday(), scheduleToday(), scoresToday(), secStandings(), armcareToday(), ...all.map((d) => isUp(d.url)),
+  const [today, auto, scores, standings, armcare, planner, ...ups] = await Promise.all([
+    getToday(), scheduleToday(), scoresToday(), secStandings(), armcareToday(), plannerNext10(), ...all.map((d) => isUp(d.url)),
   ]);
   const upOf = new Map(all.map((d, i) => [d.url, ups[i] as boolean]));
   const [core, ...grouped] = GROUPS;
 
-  // Today strip: read from arkansasrazorbacks.com; an admin override in Settings wins for that card.
+  // The Rundown (next game, record, recruiting, ArmCare): read from arkansasrazorbacks.com; an admin override in Settings wins for that card.
   type Stat = { label: string; value: string; sub: string; href?: string };
   const autoStat = (label: string) => auto?.stats.find((x) => x.label === label);
   const nextOverride: Stat | null = today.next_opponent
@@ -72,9 +74,11 @@ export default async function Home() {
     <Shell me={me} active="home" title="Home">
       <main className="hub">
         <div className="hub-inner">
+          <PlannerCard card={planner} />
+
           {stats.length > 0 ? (
             <section aria-labelledby="today-h" className="today">
-              <h2 id="today-h" className="section-label">Today</h2>
+              <h2 id="today-h" className="section-label">The Rundown</h2>
               <div className="today-strip">
                 {stats.map((s) => s.href ? (
                   <a key={s.label} className="stat stat-link" href={s.href} target="_blank" rel="noopener"

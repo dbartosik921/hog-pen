@@ -10,6 +10,7 @@ export const GROUPS: Group[] = [
     title: null,
     dashboards: [
       { name: 'The Lab', url: 'https://lab-dashboard-theta.vercel.app', icon: 'lab', purpose: 'Softball analytics for staff' },
+      { name: 'Team Planner', url: 'https://team-planner-dashboard.vercel.app', icon: 'clipboard', purpose: 'Season calendar and practice plans' },
       { name: 'Player Development', url: 'https://player-development-dashboard.vercel.app', icon: 'trend', purpose: 'Development plans and progress' },
     ],
   },
