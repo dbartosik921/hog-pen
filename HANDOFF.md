@@ -21,7 +21,7 @@ Everything below is built, deployed and working.
 | Staff accounts, sign-in, Settings, admin tools | Done |
 | Dashboard tiles, sidebar, search (⌘K / Ctrl+K), Online / Not responding checks | Done |
 | Next 10 Days card (from the Team Planner, refresh button) | Done |
-| The Rundown (formerly the Today strip): Next game and Record (from arkansasrazorbacks.com), Recruiting period (NCAA calendar) | Done |
+| The Rundown (formerly the Today strip): Today's practice (from the Team Planner, links to today's plan), Next game and Record (from arkansasrazorbacks.com), Recruiting period (NCAA calendar) | Done |
 | ArmCare card (Medical / Warning players, Watch count, overdue exams, refresh button) | Done, **but it uses a stopgap login** (see Open items) |
 | D1 Scores box and SEC Standings box | Done |
 | Light / dark mode per person, Devon Park background | Done |

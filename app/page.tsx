@@ -7,7 +7,7 @@ import { scoresToday } from '@/lib/scores';
 import { secStandings } from '@/lib/standings';
 import { armcareToday } from '@/lib/armcare';
 import { ArmcareCard } from '@/components/ArmcareCard';
-import { plannerNext10 } from '@/lib/planner';
+import { plannerNext10, practiceToday } from '@/lib/planner';
 import { PlannerCard } from '@/components/PlannerCard';
 import { ScoresBox } from '@/components/ScoresBox';
 import { Icon } from '@/lib/icons';
@@ -60,14 +60,14 @@ export default async function Home() {
   const upOf = new Map(all.map((d, i) => [d.url, ups[i] as boolean]));
   const [core, ...grouped] = GROUPS;
 
-  // The Rundown (next game, record, recruiting, ArmCare): read from arkansasrazorbacks.com; an admin override in Settings wins for that card.
-  type Stat = { label: string; value: string; sub: string; href?: string };
+  // The Rundown (today's practice from the Team Planner, next game, record, recruiting, ArmCare). Next game and record are read from arkansasrazorbacks.com; an admin override in Settings wins for that card.
+  type Stat = { label: string; value: string; sub: string; href?: string; aria?: string };
   const autoStat = (label: string) => auto?.stats.find((x) => x.label === label);
   const nextOverride: Stat | null = today.next_opponent
     ? { label: 'Next game', value: today.next_opponent, sub: [today.next_when, today.next_venue].filter(Boolean).join(' · ') } : null;
   const recordOverride: Stat | null = today.record
     ? { label: 'Record', value: today.record, sub: today.conf_record ? `SEC ${today.conf_record}` : '' } : null;
-  const stats = [nextOverride ?? autoStat('Next game'), recordOverride ?? autoStat('Record'), recruitingToday()]
+  const stats = [practiceToday(planner), nextOverride ?? autoStat('Next game'), recordOverride ?? autoStat('Record'), recruitingToday()]
     .filter(Boolean) as Stat[];
 
   return (
@@ -82,7 +82,7 @@ export default async function Home() {
               <div className="today-strip">
                 {stats.map((s) => s.href ? (
                   <a key={s.label} className="stat stat-link" href={s.href} target="_blank" rel="noopener"
-                    aria-label={`${s.label}: ${s.value}. Open the full NCAA recruiting calendar`}>
+                    aria-label={s.aria ?? `${s.label}: ${s.value}. Open the full NCAA recruiting calendar`}>
                     <span className="stat-label">{s.label} <Icon name="external" size={12} width={2} /></span>
                     <span className="stat-value">{s.value}</span>
                     {s.sub && <span className="stat-sub">{s.sub}</span>}

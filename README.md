@@ -77,6 +77,9 @@ Edit `lib/dashboards.ts`. The tiles and the sidebar are both built from that lis
   "Next 10 days": calendar codes (with the planner's colors), events/holidays/45-day window, and saved practice plans per day.
 - Cached 5 minutes; the refresh button clears the cache. If the planner can't be reached the card says so; runtime logs show `[planner] …`.
 - Hidden if `PLANNER_HUB_TOKEN` isn't set.
+- The same read also feeds **Today's practice**, the first card in The Rundown (`practiceToday` in `lib/planner.ts`): today's saved plan
+  (title, start–end time, minutes; "+N more" if several), or the calendar label with "No practice plan saved yet", or "No practice" on an off day.
+  It links to `https://team-planner-dashboard.vercel.app/#plans/<today>`, which opens that day's plan in the planner (or says none is saved).
 
 ## Files
 
