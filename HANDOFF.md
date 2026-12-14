@@ -1,6 +1,6 @@
 # The Hog Pen: handoff
 
-_Last updated: December 6, 2026_
+_Last updated: December 14, 2026_
 
 The Hog Pen is the Arkansas Softball staff's home page. It links every staff dashboard and shows a Next 10 Days card from the Team Planner, The Rundown (next game, record, recruiting period, ArmCare alerts), today's D1 scores and the SEC standings. Every staff member signs in with their own account.
 
@@ -19,14 +19,17 @@ Everything below is built, deployed and working.
 | Area | Status |
 |---|---|
 | Staff accounts, sign-in, Settings, admin tools | Done |
-| Dashboard tiles, sidebar, search (⌘K / Ctrl+K), Online / Not responding checks | Done |
+| Home page tabs: The Rundown (default) and Dashboards | Done |
+| Dashboard tiles (Dashboards tab), sidebar, search (⌘K / Ctrl+K), Online / Not responding checks | Done |
 | Next 10 Days card (from the Team Planner, refresh button) | Done |
 | The Rundown (formerly the Today strip): Today's practice (from the Team Planner, links to today's plan), Next game and Record (from arkansasrazorbacks.com), Recruiting period (NCAA calendar) | Done |
 | ArmCare card (Medical / Warning players, Watch count, overdue exams, refresh button) | Done, **but it uses a stopgap login** (see Open items) |
 | D1 Scores box and SEC Standings box | Done |
 | Light / dark mode per person, Devon Park background | Done |
 
-**Latest change (Dec 9):** Added the **Next 10 Days** card at the top of the home page (read from the Team Planner), renamed the Today strip to **The Rundown**, and added a **Team Planner** tile between The Lab and Player Development. The main Dashboards row now has three equal tiles (they stack on phones).
+**Latest change (Dec 14):** The home page now has two tabs in a row under the "Home · Arkansas Softball" header: **The Rundown** (the default, at `/`) holds Next 10 Days, The Rundown strip, ArmCare, D1 Scores and SEC Standings; **Dashboards** (`/?tab=dashboards`) holds every dashboard tile. The left menu is unchanged. Each tab loads only its own data, so the Online / Not responding checks run only on the Dashboards tab.
+
+**Previous change (Dec 9):** Added the **Next 10 Days** card at the top of the home page (read from the Team Planner), renamed the Today strip to **The Rundown**, and added a **Team Planner** tile between The Lab and Player Development. The main Dashboards row now has three equal tiles (they stack on phones).
 
 ---
 
@@ -46,7 +49,8 @@ Everything below is built, deployed and working.
 
 ### Add, move or rename a dashboard tile
 Edit **`lib/dashboards.ts`**. The tiles, the sidebar menu and search are all built from that one list, in its order.
-- The first group (`title: null`) is the main Dashboards row, currently The Lab and Player Development, half-width each.
+- The tiles show on the home page's **Dashboards** tab (`/?tab=dashboards`).
+- The first group (`title: null`) is the main Dashboards row, currently The Lab, Team Planner and Player Development, in three equal columns.
 - Every other group shows as a titled box (Recruiting, Analytics, Camp).
 - Each entry needs `name`, `url`, `icon` (a name from `lib/icons.tsx`) and a one-line `purpose`.
 - Push to `main` and Vercel deploys it in about a minute.
@@ -134,11 +138,11 @@ To change the schema, add a new numbered file (e.g. `004_...sql`). Never edit a 
 ### Key files
 | Path | What's there |
 |---|---|
-| `app/page.tsx` | The home page: Rundown, tiles, scores, standings |
+| `app/page.tsx` | The home page and its two tabs: `RundownTab` (Next 10 Days, Rundown, ArmCare, scores, standings) and `DashboardsTab` (tiles). The tab comes from `?tab=` |
 | `app/login`, `app/setup`, `app/settings` | Sign-in, first-admin setup, Settings |
 | `app/actions/auth.ts` | Every server action (accounts, Today-strip overrides, ArmCare refresh) |
 | `app/globals.css` | All styling (`.core-grid` is the main Dashboards row) |
-| `components/Shell.tsx`, `Sidebar.tsx`, `Search.tsx`, `UserMenu.tsx` | Page frame, left menu, ⌘K search, account menu |
+| `components/Shell.tsx`, `Sidebar.tsx`, `Search.tsx`, `UserMenu.tsx` | Page frame (top bar plus an optional tab row, `tabs` prop), left menu, ⌘K search, account menu |
 | `lib/dashboards.ts` | **The list of dashboards** |
 | `lib/auth.ts`, `lib/db.ts` | Sessions, passwords, database connection |
 | `lib/icons.tsx` | Tile and menu icons |

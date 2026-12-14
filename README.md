@@ -32,7 +32,7 @@ Locked out? `DATABASE_URL=... node scripts/reset-password.mjs you@example.com "n
 
 ## Dashboards
 
-Edit `lib/dashboards.ts`. The tiles and the sidebar are both built from that list, in its order and groups.
+Edit `lib/dashboards.ts`. The tiles (on the home page's Dashboards tab) and the sidebar are both built from that list, in its order and groups.
 
 | Group | Tile | URL |
 |---|---|---|
@@ -48,7 +48,7 @@ Edit `lib/dashboards.ts`. The tiles and the sidebar are both built from that lis
 | Camp | Camp Manager | https://softball-camp-manager.vercel.app |
 | Camp | Camp Metrics | https://camp-metrics-dashboard.vercel.app |
 
-## Scores and standings (below the tiles)
+## Scores and standings (bottom of The Rundown tab)
 
 - **D1 Scores** (`lib/scores.ts`, `components/ScoresBox.tsx`): today's NCAA Division I games from D1Softball's scoreboard feed
   (`/wp-content/plugins/integritive/dynamic-scores.php?date=YYYYMMDD`), refreshed every 5 minutes. All / Top 25 / SEC filters,
@@ -83,7 +83,7 @@ Edit `lib/dashboards.ts`. The tiles and the sidebar are both built from that lis
 
 ## Files
 
-- `app/page.tsx`: the dashboard hub (sign-in required)
+- `app/page.tsx`: the home page, with two tabs: The Rundown (`/`) and Dashboards (`/?tab=dashboards`) (sign-in required)
 - `app/login`, `app/setup`, `app/settings`: sign-in, first-admin setup, Settings
 - `app/actions/auth.ts`: every account action
 - `lib/auth.ts`, `lib/db.ts`: sessions, passwords, database
